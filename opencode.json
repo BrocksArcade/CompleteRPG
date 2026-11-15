@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "unreal-mcp": {
+        "type": "remote",
+        "url": "http://127.0.0.1:8000/mcp"
+      },
+      "blueprint-mcp": {
+        "type": "local",
+        "command": "node",
+        "args": ["Plugins/BlueprintMCP/Tools/dist/index.js"],
+        "env": {
+          "UE_PROJECT_DIR": "H:/New folder/Rpg Project/CompleteRPG"
+        }
+      }
+    }
+  }
+}

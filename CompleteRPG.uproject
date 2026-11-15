@@ -1,0 +1,20 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "{78EFBBFD-4130-6189-346B-7EB22FB56EA3}",
+	"Category": "",
+	"Description": "",
+	"Plugins": [
+		{
+			"Name": "MCPClientToolset",
+			"Enabled": true
+		},
+		{
+			"Name": "UnrealCanvasBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "UnrealCanvasAnnotations",
+			"Enabled": true
+		}
+	]
+}
