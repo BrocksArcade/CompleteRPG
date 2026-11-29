@@ -1,6 +1,6 @@
 {
 	"FileVersion": 3,
-	"EngineAssociation": "{78EFBBFD-4130-6189-346B-7EB22FB56EA3}",
+	"EngineAssociation": "5.9",
 	"Category": "",
 	"Description": "",
 	"Plugins": [
@@ -26,6 +26,26 @@
 		},
 		{
 			"Name": "InputToolset",
+			"Enabled": true
+		},
+		{
+			"Name": "CommonUIToolset",
+			"Enabled": true
+		},
+		{
+			"Name": "BlueprintToolsets",
+			"Enabled": true
+		},
+		{
+			"Name": "AIModuleToolset",
+			"Enabled": true
+		},
+		{
+			"Name": "ConsoleToolset",
+			"Enabled": true
+		},
+		{
+			"Name": "NavMeshToolset",
 			"Enabled": true
 		}
 	]
