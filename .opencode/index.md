@@ -630,3 +630,52 @@ To create a kill quest, you'll need to:
 4. Check `AC_QuestsHandler` for quest management
 5. Review `BP_QuestCharacter` for quest-giving NPCs
 6. Check how enemy death events connect to quest system
+
+---
+
+## A TALE OF THE NOBLE — Season 1 (content map)
+
+**Status:** Season 1 data/blueprints/level content exists but is **not QA-passed**. Test script: `.opencode/QA_A_TALE_OF_THE_NOBLE.md` (blocked until live editor/MCP). Design source: `.opencode/A_TALE_OF_THE_NOBLE_PLAN.md`. Page-text source of truth: `.opencode/Corrupted_Pages_Source.md`.
+
+### Asset locations
+
+| Content | Path / asset | Notes |
+| --- | --- | --- |
+| Quests | `/Game/CompleteRPG/Blueprints/Information/Quests/DT_Quests` | `Q_MadmansTale`, `Q_TheWolf`, `Q_RemnantsOfDraconia`, `Q_TheWarDemon`, `Q_TheFallenNoble`; localized descriptions, Kill + Speak subtasks, page/XP/gold rewards, `nextQuest` |
+| Tasks | `/Game/CompleteRPG/Blueprints/Information/Tasks/DT_TaskInformation` | Kill/Speak subtask rows behind the 5 quests |
+| Items | `/Game/CompleteRPG/Blueprints/Information/Items/DT_Items` | `CP_CorruptedPage_01..10` items (`bookInfo` → book row; `picture` → `/Game/CompleteRPG/UI/Textures/Glossary/Books/T_Book_2`) |
+| Books | `/Game/CompleteRPG/Blueprints/Information/BooksInfo/DT_BpoksInfo` | `CP_CorruptedPage_01..10`, `bookText` placeholder text |
+| Dialogue | `/Game/CompleteRPG/Blueprints/Information/DialogueInfo/Structures/DT_DialogueInfo` | 185 `Tale_*` rows: Merrow 20, Yeva 18, Aldric 18, Rhodric 18, Seraphine 18, Blackstone Q1–Q5 93 |
+| Areas | `/Game/CompleteRPG/Blueprints/Information/Area/DT_Areas` | **Missing** `Area_Rowan/Kharan/Draconia/Sannis` rows; no `BP_Area` actors in level |
+| Giver BP | `BP_TaleQuestGiver` | `BeginPlay` binds boss `OnDeath`; 5 states; `PrerequisiteGiver` chain gating; `AC_QuestsHandler` log integration |
+| Player | `BP_RaiiBloodRaven` (replaces `BP_MyPlayerCharacter`) | Blood-Raven identity; confirm exact path with `FindAssets` |
+| Enemies | `/Game/MyGame/Quests/Bosses/` | Bosses `BP_Boss_Kaiidojr/_Druga/_Drugiin/_Raiilor/_Kaidon/_Kaidiin/_Kaidos`; soldiers `BP_Soldier_Siege`, `BP_Soldier_Royal` (+ skins); parent chain `BP_Warrior_AI` → `OnDeath` |
+| Level | `/Game/MyGame/Maps/L_MadmansTale` | 4 town text signs, navmesh, `PlayerStart`, `TriggerBox_0` (see gaps) |
+| Game mode | `/Game/MyGame/Blueprints/GM_MyGameMode` | Child of `BP_ThirdPersonGameMode` |
+
+### Quest order, givers, towns, bosses, pages
+
+`Q_MadmansTale` → `Q_TheWolf` → `Q_RemnantsOfDraconia` → `Q_TheWarDemon` → `Q_TheFallenNoble`. NPC `PrerequisiteGiver` gating is authoritative; `nextQuest` mirrors it.
+
+| # | Quest | Giver — town | Boss(es) | Pages |
+| --- | --- | --- | --- | --- |
+| 1 | `Q_MadmansTale` | Merrow the Mad Soldier — Town of Rowan | Kaiidojr, Lord of Sieges | 01, 02 |
+| 2 | `Q_TheWolf` | Huntress Yeva — Kharan Town | Druga, the Dead Walker | 03 |
+| 3 | `Q_RemnantsOfDraconia` | Elder Aldric — Forest Town of Draconia | Drugiin, the Demon Priest | 04, 05 |
+| 4 | `Q_TheWarDemon` | Captain Rhodric — Sannis | Raiilor, King of Draga | 06, 07 |
+| 5 | `Q_TheFallenNoble` | Lady Seraphine — Town of Rowan | Kaidon + Kaidiin + Kaidos (all 3 princes) | 08, 09, 10 |
+
+### Pages, Fab slots, dialogue
+
+- `CP_CorruptedPage_01..10` rows exist in `DT_Items` and `DT_BpoksInfo`. All `bookText` values are **placeholders**; swap only the body of `NSLOCTEXT("TaleOfTheNoble", "<RowID>_Text", "...")`, keep the key, remove the `[Placeholder - final page text pending from the Corrupted Pages document]` suffix, optionally update `DT_Items.description`, then `SaveAsset`. Exact 6-step procedure and all 10 rows: `.opencode/Corrupted_Pages_Source.md`. No "all 10 pages" hook yet.
+- Fab slots are labelled only (`Dark Knight`, `Knight_Gold_Black_Brown`, `SKM_Assassin_Skin1..4`, female NPC clothes); Fab assets not installed.
+- Dialogue rows use the `Tale_*` prefix, grouped per giver above (plus Blackstone Q1–Q5). Verify exact row names with `DataTableToolset.ListRows`.
+
+### Outstanding gaps
+
+- `CP_CorruptedPage_10` in `DT_Items`/`DT_BpoksInfo` but **missing from `DT_Quests`** (Q5 rewards).
+- Saved `L_MadmansTale.umap` has only 1 giver (`NPC_Q1_Merrow_MadSoldier`), 1 boss (`Boss_Kaiidojr_LordOfSieges`), 2 soldiers, 4 text signs, navmesh, `PlayerStart`, `TriggerBox_0` — not 5 NPCs / 7 bosses / 4 soldiers.
+- No `DT_Areas` area rows and no `BP_Area` actors; towns are text signs only.
+- Compile warning `BPL_DataTableSlotInfo.GetCharacterInfo` (`S_CreatureInfo` vs `S_CharacterInfoStat`) unfixed.
+- Player/boss/soldier BPs committed in `ec80fde`; NPC `QuestState` not persisted by save system.
+- Run `.opencode/QA_A_TALE_OF_THE_NOBLE.md` once the live editor/MCP is connected.

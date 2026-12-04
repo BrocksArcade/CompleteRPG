@@ -491,3 +491,60 @@ Automatic via `WB_QuestsInfo` binding to `AC_QuestsHandler` events:
 ---
 
 *This guide is based on the Complete RPG project structure as of the index creation date. Always verify asset paths and class names in your specific project version.*
+
+---
+
+## A TALE OF THE NOBLE — Season 1 (content map)
+
+**Status:** Season 1 content exists across data tables, blueprints and one level, but is **not yet QA-passed** — see `.opencode/QA_A_TALE_OF_THE_NOBLE.md` (test script, currently blocked: Unreal MCP not connected). Design/ownership source: `.opencode/A_TALE_OF_THE_NOBLE_PLAN.md`. Placeholder-text source of truth: `.opencode/Corrupted_Pages_Source.md`.
+
+### Where the content lives
+
+| Layer | Asset / path | Contents |
+| --- | --- | --- |
+| Quest definitions | `/Game/CompleteRPG/Blueprints/Information/Quests/DT_Quests` | 5 Tale rows, localized descriptions, Kill + Speak subtasks, XP/gold/page rewards, `nextQuest` |
+| Subtasks | `/Game/CompleteRPG/Blueprints/Information/Tasks/DT_TaskInformation` | Kill/Speak task rows for the 5 quests |
+| Items | `/Game/CompleteRPG/Blueprints/Information/Items/DT_Items` | `CP_CorruptedPage_01..10` page items (`bookInfo`, book icon `picture` → `/Game/CompleteRPG/UI/Textures/Glossary/Books/T_Book_2`) |
+| Books / lore text | `/Game/CompleteRPG/Blueprints/Information/BooksInfo/DT_BpoksInfo` | `CP_CorruptedPage_01..10` rows, `bookText` is **placeholder** text |
+| Dialogue | `/Game/CompleteRPG/Blueprints/Information/DialogueInfo/Structures/DT_DialogueInfo` | 185 `Tale_*` rows for the 5 givers (+ Blackstone Q1–Q5) |
+| Areas (gaps — see below) | `/Game/CompleteRPG/Blueprints/Information/Area/DT_Areas` | No `Area_Rowan/Kharan/Draconia/Sannis` rows yet; no `BP_Area` actors placed |
+| Quest-giver BP | `BP_TaleQuestGiver` | Full chain logic; `BeginPlay` binds boss `OnDeath`; states locked/offer/progress/return/complete; `PrerequisiteGiver` gating; logs via `AC_QuestsHandler` |
+| Player pawn | `BP_RaiiBloodRaven` (replaces `BP_MyPlayerCharacter`) | Blood-Raven / Errant Knight identity; exact asset path confirm via `FindAssets` |
+| Bosses / soldiers | `/Game/MyGame/Quests/Bosses/` | `BP_Boss_Kaiidojr`, `_Druga`, `_Drugiin`, `_Raiilor`, `_Kaidon`, `_Kaidiin`, `_Kaidos`; `BP_Soldier_Siege`, `BP_Soldier_Royal` (+ skin variants). Parents chain to `BP_Warrior_AI` → `OnDeath` |
+| Level | `/Game/MyGame/Maps/L_MadmansTale` | Town text signs, navmesh, `PlayerStart`, `TriggerBox_0`; **see gaps for placed actors** |
+| Game mode | `/Game/MyGame/Blueprints/GM_MyGameMode` | Child of `BP_ThirdPersonGameMode` |
+
+### Main quest chain (exact IDs and order)
+
+`Q_MadmansTale` → `Q_TheWolf` → `Q_RemnantsOfDraconia` → `Q_TheWarDemon` → `Q_TheFallenNoble` (final). Each row has one **Kill** and one **Speak** subtask; NPC `PrerequisiteGiver` gating stays authoritative even where `nextQuest` handles are wired.
+
+| # | Quest ID | Giver — town | Kill target | Page rewards |
+| --- | --- | --- | --- | --- |
+| 1 | `Q_MadmansTale` | Merrow the Mad Soldier — Town of Rowan | Kaiidojr, The Lord Of Sieges | `CP_CorruptedPage_01`, `_02` |
+| 2 | `Q_TheWolf` | Huntress Yeva — Kharan Town | Druga, The Dead Walker | `CP_CorruptedPage_03` |
+| 3 | `Q_RemnantsOfDraconia` | Elder Aldric — Forest Town of Draconia | Drugiin, The Demon Priest | `CP_CorruptedPage_04`, `_05` |
+| 4 | `Q_TheWarDemon` | Captain Rhodric — Sannis | Raiilor, King of Draga (the War Demon) | `CP_CorruptedPage_06`, `_07` |
+| 5 | `Q_TheFallenNoble` | Lady Seraphine — Town of Rowan | The Fallen Noble Princes: Kaidon, Kaidiin & Kaidos (**3 bosses**) | `CP_CorruptedPage_08`, `_09`, `_10` |
+
+### Bosses / soldiers
+
+Seven distinct boss BPs: `BP_Boss_Kaiidojr` (siege lord), `BP_Boss_Druga`, `BP_Boss_Drugiin`, `BP_Boss_Raiilor`, and the three princes `BP_Boss_Kaidon`, `BP_Boss_Kaidiin`, `BP_Boss_Kaidos` (shared family look). Two soldier BPs: `BP_Soldier_Siege`, `BP_Soldier_Royal` plus skin variants. Each carries a labelled slot for the intended future Fab asset (`Dark Knight`, `Knight_Gold_Black_Brown`, `SKM_Assassin_Skin1..4`, female NPC clothes); Fab content is **not installed** — slots only.
+
+### Corrupted pages — placeholder text and swap path
+
+Rows `CP_CorruptedPage_01..10` exist in **both** `DT_Items` and `DT_BpoksInfo`; all `bookText` values are placeholders. Final story text is supplied later: replace only the third argument of `NSLOCTEXT("TaleOfTheNoble", "<RowID>_Text", "...")` in `DT_BpoksInfo`, keep the namespace/key, remove the `[Placeholder - final page text pending from the Corrupted Pages document]` suffix, optionally refresh `DT_Items.description`, then `SaveAsset`. Full instructions and all 10 verbatim placeholder rows are in `.opencode/Corrupted_Pages_Source.md`. No "all 10 pages" completion hook exists yet.
+
+### Dialogue row prefixes
+
+`DT_DialogueInfo` has 185 `Tale_*` rows grouped by giver: Merrow (20), Yeva (18), Aldric (18), Rhodric (18), Seraphine (18), plus Blackstone Q1–Q5 (93) — **all five givers covered** (offer/progress/return/complete style lines). Confirm exact row names with `DataTableToolset.ListRows` before referencing them.
+
+### Outstanding gaps (do not treat content as accepted until resolved)
+
+- `CP_CorruptedPage_10` is in `DT_Items`/`DT_BpoksInfo` but **missing from `DT_Quests`** rewards (`Q_TheFallenNoble` grants only 08–09).
+- Saved `L_MadmansTale.umap` contains only **1 giver** (`NPC_Q1_Merrow_MadSoldier`), **1 boss** (`Boss_Kaiidojr_LordOfSieges`), **2 soldiers**, 4 `TextRenderActor` signs, navmesh, `PlayerStart`, `TriggerBox_0` — **not** 5 NPCs / 7 bosses / 4 soldiers.
+- No `Area_Rowan/Kharan/Draconia/Sannis` rows in `DT_Areas` and no `BP_Area` actors (the four towns exist only as text signs).
+- Known compile warning: `BPL_DataTableSlotInfo.GetCharacterInfo` returns `S_CreatureInfo` where `S_CharacterInfoStat` is expected — unfixed.
+- Player/boss/soldier BPs were committed in `ec80fde`; NPC `QuestState` is not persisted by the save system.
+- Page text is placeholder-only and Fab assets are not installed (labelled slots only).
+
+**Verification:** run `.opencode/QA_A_TALE_OF_THE_NOBLE.md` (test script; blocked until a live editor/MCP is connected).
