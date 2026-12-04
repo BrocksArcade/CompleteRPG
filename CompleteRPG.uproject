@@ -47,6 +47,14 @@
 		{
 			"Name": "NavMeshToolset",
 			"Enabled": true
+		},
+		{
+			"Name": "RigMapperOp",
+			"Enabled": true
+		},
+		{
+			"Name": "RelativeIKOp",
+			"Enabled": true
 		}
 	]
 }
